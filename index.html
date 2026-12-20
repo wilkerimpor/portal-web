@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal Aplikasi Wilker Impor-Ekspor | BC Halim</title>
+<meta name="description" content="Pintu masuk ke aplikasi mandiri Wilayah Kerja Impor-Ekspor KPPBC Tipe Madya Pabean A Jakarta (BC Halim).">
+<link rel="icon" href="assets/logo.png">
+<style>
+:root{--emas:#D9A12B;--emas-tua:#8A5E0E;--tinta:#2A1E0C;--krem:#F8F0DA;--kertas:#FFFCF3;--garis:#E6D8B0;--merah:#A12B1F}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--krem);color:var(--tinta);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--emas);outline-offset:2px}
+.btn{display:inline-block;border:0;border-radius:999px;padding:.6rem 1.25rem;background:var(--emas);color:var(--tinta);font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:#E8B545}
+.btn.alt{background:transparent;border:2px solid currentColor}
+.btn.kecil{padding:.3rem .8rem;font-size:.85rem}
+.btn.bahaya{background:var(--merah);color:#fff}
+header.nav{position:sticky;top:0;z-index:5;background:var(--tinta);color:var(--krem);display:flex;align-items:center;gap:.75rem;padding:.5rem 1.25rem}
+header.nav img{width:40px;height:40px}
+header.nav b{font-family:Georgia,serif;flex:1;font-size:1.05rem}
+.hero{background:var(--tinta);color:var(--krem);padding:2.5rem 1.25rem 4rem;border-bottom:6px solid var(--emas)}
+.hero .isi{max-width:1000px;margin:auto;display:grid;grid-template-columns:1fr 200px;gap:2rem;align-items:center}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);color:#fff}
+.hero p{max-width:46ch;opacity:.85;margin:.9rem 0 1.5rem}
+.hero img{width:100%;max-width:200px;justify-self:end}
+#cari{width:100%;max-width:440px;padding:.75rem 1.1rem;border-radius:999px;border:2px solid var(--emas);background:var(--kertas)}
+main{max-width:1000px;margin:-2rem auto 0;padding:0 1.25rem 3rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem}
+.chip{border:2px solid var(--emas-tua);background:var(--kertas);border-radius:999px;padding:.25rem .9rem;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--emas-tua);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.kartu{background:var(--kertas);border:1px solid var(--garis);border-left:6px solid var(--emas);border-radius:6px;padding:1.1rem 1.1rem 1rem;display:flex;flex-direction:column;gap:.5rem}
+.kartu .ik{font-size:1.8rem;line-height:1}
+.kartu h3{font-size:1.2rem}
+.kartu small{color:var(--emas-tua);font-weight:600}
+.kartu p{margin:0;flex:1;font-size:.95rem}
+.kosong{padding:2rem;text-align:center;background:var(--kertas);border:1px dashed var(--emas-tua);border-radius:6px}
+footer{background:var(--tinta);color:var(--krem);text-align:center;padding:1.5rem 1rem;font-size:.9rem}
+footer em{font-family:Georgia,serif;color:var(--emas)}
+/* dashboard */
+#db{display:none;max-width:1100px;margin:0 auto;padding:1.25rem}
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.tabel{width:100%;border-collapse:collapse;background:var(--kertas);font-size:.92rem}
+.tabel th,.tabel td{border-bottom:1px solid var(--garis);padding:.5rem .6rem;text-align:left;vertical-align:middle}
+.tabel th{background:var(--tinta);color:var(--krem)}
+.scroll{overflow-x:auto}
+.aksi{display:flex;gap:.3rem;flex-wrap:wrap}
+.off{opacity:.5}
+dialog{border:3px solid var(--emas);border-radius:10px;background:var(--kertas);max-width:480px;width:92%;padding:1.25rem}
+dialog::backdrop{background:rgba(42,30,12,.6)}
+label{display:block;margin:.6rem 0 .2rem;font-weight:600;font-size:.9rem}
+dialog input,dialog select,dialog textarea,.set input{width:100%;padding:.5rem .7rem;border:1px solid var(--emas-tua);border-radius:6px;background:#fff}
+.err{color:var(--merah);min-height:1.4em;margin:.5rem 0 0}
+.set{max-width:520px}
+.catatan{background:#FFF1C9;border:1px solid var(--emas);border-radius:6px;padding:.6rem .9rem;margin:1rem 0}
+@media(max-width:640px){.hero .isi{grid-template-columns:1fr}.hero img{justify-self:start;max-width:120px;order:-1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <img id="logoNav" src="assets/logo.webp" alt="Logo KPPBC Tipe Madya Pabean A Jakarta">
+  <b id="ttlNav">Portal Aplikasi Wilker Impor-Ekspor</b>
+  <button class="btn kecil" id="btnAdmin">Login Admin</button>
+</header>
+
+<div id="publik">
+  <section class="hero">
+    <div class="isi">
+      <div>
+        <h1 id="ttl">Portal Aplikasi Wilker Impor-Ekspor</h1>
+        <p id="sub">Aplikasi mandiri untuk mendukung pelayanan dan pengawasan di BC Halim.</p>
+        <input id="cari" type="search" placeholder="Cari aplikasi..." aria-label="Cari aplikasi">
+      </div>
+      <img id="logoHero" src="assets/logo.webp" alt="">
+    </div>
+  </section>
+  <main>
+    <div class="chips" id="chips" role="group" aria-label="Filter kategori"></div>
+    <div class="grid" id="grid" aria-live="polite"><div class="kosong">Memuat daftar aplikasi...</div></div>
+  </main>
+</div>
+
+<section id="db">
+  <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+    <h2 style="flex:1">Dashboard admin</h2>
+    <span id="siapa"></span>
+    <button class="btn kecil alt" id="btnKeluar">Keluar</button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="dbBody"></div>
+</section>
+
+<footer><div id="ftInst">KPPBC Tipe Madya Pabean A Jakarta</div><em id="ftMoto">Melayani dengan Cerdas dan Ikhlas</em></footer>
+
+<dialog id="dlg"></dialog>
+
+<script>
+/* ====== KONFIGURASI (isi dua nilai ini) ====== */
+const CONFIG = {
+  API_URL: "https://script.google.com/macros/s/AKfycby2gII6CLdHbWNSIy4YrudE36wqH5aOU9ZnDzmvoaFF022d7f30yjxV2DbLEDYGu0Wlpw/exec",
+  GOOGLE_CLIENT_ID: "" // isi dengan OAuth Client ID (...apps.googleusercontent.com)
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const aman = u => /^https:\/\//i.test(u) ? u : '#';
+const S = { apps: [], set: {}, kat: 'Semua', q: '', token: null, me: null, admin: [], tab: 'aplikasi' };
+
+/* ====== API ====== */
+async function api(action, data) {
+  const r = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, token: S.token, data }) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Permintaan gagal.');
+  return j.data;
+}
+
+/* ====== PUBLIK ====== */
+async function muat() {
+  try {
+    const r = await fetch(CONFIG.API_URL + '?action=konten');
+    const j = await r.json();
+    if (!j.ok) throw new Error();
+    S.apps = j.data.aplikasi; S.set = j.data.pengaturan || {};
+    tampil();
+  } catch (e) {
+    $('#grid').innerHTML = '<div class="kosong">Daftar aplikasi belum bisa dimuat. Muat ulang halaman, atau hubungi admin bila masalah berlanjut.</div>';
+  }
+}
+
+function tampil() {
+  const s = S.set;
+  if (s.nama_portal) { $('#ttl').textContent = s.nama_portal; $('#ttlNav').textContent = s.nama_portal; document.title = s.nama_portal + ' | BC Halim'; }
+  if (s.subjudul) $('#sub').textContent = s.subjudul;
+  if (s.nama_instansi) $('#ftInst').textContent = s.nama_instansi;
+  if (s.footer) $('#ftMoto').textContent = s.footer;
+  if (s.logo_url) ['#logoNav', '#logoHero'].forEach(i => $(i).src = s.logo_url);
+
+  const kats = ['Semua', ...new Set(S.apps.map(a => a.kategori))];
+  $('#chips').innerHTML = kats.map(k => `<button class="chip" data-k="${esc(k)}" aria-pressed="${k === S.kat}">${esc(k)}</button>`).join('');
+  const q = S.q.toLowerCase();
+  const list = S.apps.filter(a => (S.kat === 'Semua' || a.kategori === S.kat) &&
+    (a.nama + ' ' + a.singkatan + ' ' + a.deskripsi).toLowerCase().includes(q));
+  $('#grid').innerHTML = list.length ? list.map(a => `
+    <article class="kartu">
+      <span class="ik" aria-hidden="true">${esc(a.ikon)}</span>
+      <h3>${esc(a.nama)}</h3>
+      <small>${esc(a.kategori)}</small>
+      <p>${esc(a.deskripsi)}</p>
+      <button class="btn" data-id="${esc(a.id)}">Buka aplikasi</button>
+    </article>`).join('') : '<div class="kosong">Tidak ada aplikasi yang cocok. Ubah kata kunci atau pilih kategori lain.</div>';
+}
+
+$('#chips').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) { S.kat = k.dataset.k; tampil(); } });
+$('#cari').addEventListener('input', e => { S.q = e.target.value.trim(); tampil(); });
+$('#grid').addEventListener('click', e => {
+  const b = e.target.closest('[data-id]'); if (!b) return;
+  const a = S.apps.find(x => x.id === b.dataset.id); if (!a) return;
+  window.open(aman(a.url), '_blank', 'noopener');
+  fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'klik', id: a.id }), keepalive: true }).catch(() => {});
+});
+
+/* ====== LOGIN ADMIN ====== */
+function dialogLogin(pesan) {
+  const dlg = $('#dlg');
+  dlg.innerHTML = `<h3>Login admin</h3><p>Masuk dengan akun Google yang terdaftar sebagai pengelola.</p>
+    <div id="gbtn" style="min-height:44px"></div><p class="err" id="e">${esc(pesan || '')}</p>
+    <button class="btn kecil alt" id="tutup">Batal</button>`;
+  $('#tutup').onclick = () => dlg.close();
+  dlg.showModal();
+  if (!CONFIG.GOOGLE_CLIENT_ID) { $('#e').textContent = 'Login belum dikonfigurasi: GOOGLE_CLIENT_ID masih kosong di index.html.'; return; }
+  muatGsi().then(() => {
+    google.accounts.id.initialize({ client_id: CONFIG.GOOGLE_CLIENT_ID, callback: masuk });
+    google.accounts.id.renderButton($('#gbtn'), { theme: 'outline', size: 'large', text: 'signin_with' });
+  }).catch(() => { $('#e').textContent = 'Layanan login Google tidak dapat dimuat. Periksa koneksi internet.'; });
+}
+function muatGsi() {
+  return new Promise((ok, gagal) => {
+    if (window.google && google.accounts) return ok();
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = ok; s.onerror = gagal; document.head.appendChild(s);
+  });
+}
+async function masuk(resp) {
+  S.token = resp.credential;
+  try {
+    S.me = await api('saya');
+    $('#dlg').close(); bukaDashboard();
+  } catch (e) { S.token = null; $('#e').textContent = e.message; }
+}
+$('#btnAdmin').onclick = () => S.me ? bukaDashboard() : dialogLogin();
+$('#btnKeluar').onclick = () => { S.token = null; S.me = null; $('#db').style.display = 'none'; $('#publik').style.display = ''; muat(); };
+
+/* ====== DASHBOARD ====== */
+function bukaDashboard() {
+  $('#publik').style.display = 'none'; $('#db').style.display = 'block';
+  $('#siapa').textContent = `${S.me.nama || S.me.email} (${S.me.role})`;
+  const t = [['aplikasi', 'Aplikasi'], ['log', 'Log aktivitas']];
+  if (S.me.role === 'superadmin') t.push(['pengaturan', 'Pengaturan'], ['pengguna', 'Pengguna']);
+  $('#tabs').innerHTML = t.map(([k, n]) => `<button class="btn kecil ${S.tab === k ? '' : 'alt'}" data-t="${k}">${n}</button>`).join('');
+  tab(S.tab);
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { S.tab = b.dataset.t; bukaDashboard(); } });
+
+async function tab(k) {
+  const body = $('#dbBody'); body.innerHTML = '<p>Memuat...</p>';
+  try {
+    if (k === 'aplikasi') { S.admin = await api('daftarAplikasi'); tabApp(); }
+    else if (k === 'log') { const l = await api('daftarLog'); body.innerHTML = tabelHtml(['Waktu', 'Pengguna', 'Aksi', 'Target'], l.map(r => [new Date(r.waktu).toLocaleString('id-ID'), r.pengguna, r.aksi, r.target])); }
+    else if (k === 'pengaturan') tabSet(S.set);
+    else if (k === 'pengguna') tabUser(await api('daftarPengguna'));
+  } catch (e) { galat(e); }
+}
+function galat(e) {
+  if (/login|Sesi|Token/i.test(e.message)) { S.token = null; S.me = null; $('#db').style.display = 'none'; $('#publik').style.display = ''; dialogLogin('Sesi berakhir. Silakan login lagi.'); }
+  else $('#dbBody').innerHTML = `<p class="err">${esc(e.message)}</p>`;
+}
+const tabelHtml = (h, rows) => `<div class="scroll"><table class="tabel"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${h.length}">Belum ada data.</td></tr>`}</table></div>`;
+
+function tabApp() {
+  $('#dbBody').innerHTML = `<button class="btn" id="tambah">Tambah aplikasi</button>
+  <div class="scroll" style="margin-top:1rem"><table class="tabel"><tr><th>Urut</th><th>Aplikasi</th><th>Kategori</th><th>Klik</th><th>Status</th><th>Aksi</th></tr>
+  ${S.admin.map((a, i) => `<tr class="${a.status === 'aktif' ? '' : 'off'}"><td>
+    <button class="btn kecil alt" data-up="${i}" aria-label="Naikkan">↑</button><button class="btn kecil alt" data-dn="${i}" aria-label="Turunkan">↓</button></td>
+    <td>${esc(a.ikon)} <b>${esc(a.nama)}</b><br><small>${esc(a.url)}</small></td><td>${esc(a.kategori)}</td><td>${esc(a.jumlah_klik)}</td><td>${esc(a.status)}</td>
+    <td class="aksi"><button class="btn kecil" data-ed="${esc(a.id)}">Ubah</button>
+    <button class="btn kecil alt" data-tg="${esc(a.id)}">${a.status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan'}</button>
+    <button class="btn kecil bahaya" data-hp="${esc(a.id)}">Hapus</button></td></tr>`).join('')}</table></div>`;
+}
+$('#dbBody').addEventListener('click', async e => {
+  const g = k => e.target.closest(`[${k}]`)?.getAttribute(k) ?? null;
+  const cari = id => S.admin.find(a => a.id === id);
+  try {
+    if (e.target.id === 'tambah') return formApp({});
+    if (g('data-ed')) return formApp(cari(g('data-ed')));
+    if (g('data-tg')) { const a = cari(g('data-tg')); await api('simpanAplikasi', { ...a, status: a.status === 'aktif' ? 'nonaktif' : 'aktif' }); return tab('aplikasi'); }
+    if (g('data-hp')) { const a = cari(g('data-hp')); if (confirm(`Hapus aplikasi "${a.nama}"? Tindakan ini tidak dapat dibatalkan.`)) { await api('hapusAplikasi', { id: a.id }); tab('aplikasi'); } return; }
+    const up = g('data-up'), dn = g('data-dn');
+    if (up !== null || dn !== null) {
+      const i = Number(up ?? dn), j = up !== null ? i - 1 : i + 1;
+      if (j < 0 || j >= S.admin.length) return;
+      [S.admin[i], S.admin[j]] = [S.admin[j], S.admin[i]];
+      await api('urutkanAplikasi', { ids: S.admin.map(a => a.id) }); tab('aplikasi');
+    }
+  } catch (x) { galat(x); }
+});
+
+function formulir(judul, kolom, nilai, simpan) {
+  const dlg = $('#dlg');
+  dlg.innerHTML = `<h3>${esc(judul)}</h3><form id="f">${kolom.map(([n, l, t, opsi]) => `<label for="f_${n}">${l}</label>` +
+    (t === 'area' ? `<textarea id="f_${n}" name="${n}" rows="3">${esc(nilai[n])}</textarea>` :
+     t === 'pilih' ? `<select id="f_${n}" name="${n}">${opsi.map(o => `<option ${nilai[n] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` :
+     `<input id="f_${n}" name="${n}" value="${esc(nilai[n])}">`)).join('')}
+    <p class="err" id="e"></p><div class="aksi"><button class="btn">Simpan</button><button type="button" class="btn alt" id="tutup">Batal</button></div></form>`;
+  $('#tutup').onclick = () => dlg.close();
+  $('#f').onsubmit = async ev => {
+    ev.preventDefault();
+    try { await simpan(Object.fromEntries(new FormData(ev.target))); dlg.close(); }
+    catch (x) { $('#e').textContent = x.message; }
+  };
+  dlg.showModal();
+}
+function formApp(a) {
+  formulir(a.id ? 'Ubah aplikasi' : 'Tambah aplikasi', [
+    ['nama', 'Nama aplikasi'], ['singkatan', 'Singkatan'], ['kategori', 'Kategori'], ['ikon', 'Ikon (emoji)'],
+    ['url', 'URL (wajib https://)'], ['deskripsi', 'Deskripsi singkat', 'area'], ['status', 'Status', 'pilih', ['aktif', 'nonaktif']]],
+    { status: 'aktif', ...a }, async d => { await api('simpanAplikasi', { ...a, ...d }); tab('aplikasi'); });
+}
+function tabSet(s) {
+  const k = [['nama_portal', 'Nama portal'], ['subjudul', 'Subjudul'], ['nama_instansi', 'Nama instansi'], ['logo_url', 'Alamat logo'], ['kontak_email', 'Email kontak'], ['footer', 'Teks footer']];
+  $('#dbBody').innerHTML = `<form class="set" id="fs">${k.map(([n, l]) => `<label for="s_${n}">${l}</label><input id="s_${n}" name="${n}" value="${esc(s[n])}">`).join('')}
+    <p class="err" id="e"></p><button class="btn">Simpan pengaturan</button></form>`;
+  $('#fs').onsubmit = async ev => {
+    ev.preventDefault();
+    try { const d = Object.fromEntries(new FormData(ev.target)); await api('simpanPengaturan', d); Object.assign(S.set, d); $('#e').style.color = 'var(--emas-tua)'; $('#e').textContent = 'Pengaturan tersimpan.'; }
+    catch (x) { $('#e').textContent = x.message; }
+  };
+}
+function tabUser(u) {
+  $('#dbBody').innerHTML = `<button class="btn" id="tbUser">Tambah pengguna</button><div class="scroll" style="margin-top:1rem"><table class="tabel">
+    <tr><th>Email</th><th>Nama</th><th>Peran</th><th>Status</th><th>Aksi</th></tr>${u.map((p, i) => `<tr><td>${esc(p.email)}</td><td>${esc(p.nama)}</td><td>${esc(p.role)}</td><td>${esc(p.status)}</td>
+    <td><button class="btn kecil" data-pu="${i}">Ubah</button></td></tr>`).join('')}</table></div>`;
+  const f = p => formulir(p.email ? 'Ubah pengguna' : 'Tambah pengguna', [['email', 'Email Google'], ['nama', 'Nama'], ['role', 'Peran', 'pilih', ['admin', 'superadmin']], ['status', 'Status', 'pilih', ['aktif', 'nonaktif']]],
+    { role: 'admin', status: 'aktif', ...p }, async d => { await api('simpanPengguna', d); tab('pengguna'); });
+  $('#tbUser').onclick = () => f({});
+  $('#dbBody').querySelectorAll('[data-pu]').forEach(b => b.onclick = () => f(u[b.dataset.pu]));
+}
+
+muat();
+</script>
+</body>
+</html>
