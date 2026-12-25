@@ -28,7 +28,7 @@ header.nav b{font-family:Georgia,serif;flex:1;font-size:1.05rem}
 .hero h1{font-size:clamp(2rem,5vw,3.2rem);color:#fff}
 .hero p{max-width:46ch;opacity:.85;margin:.9rem 0 1.5rem}
 .hero img{width:100%;max-width:200px;justify-self:end}
-#cari{width:100%;max-width:440px;padding:.75rem 1.1rem;border-radius:999px;border:2px solid var(--emas);background:var(--kertas)}
+#cari,#pq{width:100%;max-width:440px;padding:.75rem 1.1rem;border-radius:999px;border:2px solid var(--emas);background:var(--kertas)}
 main{max-width:1000px;margin:-2rem auto 0;padding:0 1.25rem 3rem}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem}
 .chip{border:2px solid var(--emas-tua);background:var(--kertas);border-radius:999px;padding:.25rem .9rem;cursor:pointer}
@@ -49,20 +49,10 @@ header.nav .btn{white-space:nowrap}
 header.nav .btn.alt{color:var(--krem);border-color:var(--krem)}
 header.nav .btn.alt:hover{background:rgba(248,240,218,.15)}
 .hero.kecil{padding:1.75rem 1.25rem 3rem}
-.fper{display:grid;grid-template-columns:2fr 1.3fr .6fr 1fr auto;gap:.6rem;max-width:1000px}
-.fper input,.fper select{width:100%;padding:.7rem 1rem;border-radius:999px;border:2px solid var(--emas);background:var(--kertas)}
+#cari,#pq{color:var(--tinta)}
+#cari::placeholder,#pq::placeholder{color:#7A6A4A;opacity:1}
 #peraturan main{margin-top:1.5rem}
-.hasil{display:grid;gap:.8rem}
-.lencana{display:inline-block;border-radius:999px;padding:0 .6rem;font-size:.8rem;font-weight:600;background:var(--garis)}
-.lencana.berlaku{background:#CFE8C8;color:#1F4D17}.lencana.dicabut{background:#F2C9C4;color:var(--merah)}.lencana.diubah{background:#FBE3A6;color:var(--emas-tua)}
-.art{border-left:3px solid var(--garis);padding:.2rem .8rem;margin:.6rem 0}
-.art h4{margin:.2rem 0;font-family:Georgia,serif}.art p{margin:.2rem 0;white-space:pre-wrap}
-.art.sorot{border-color:var(--emas);background:#FFF1C9}
-dialog.lebar{max-width:900px;max-height:90vh;overflow:auto}
-.link{background:none;border:0;color:var(--emas-tua);text-decoration:underline;cursor:pointer;padding:0;text-align:left}
-.meta{margin:.4rem 0}
-@media(max-width:900px){.fper{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){header.nav b{display:none}.fper{grid-template-columns:1fr}}
+@media(max-width:640px){header.nav b{display:none}}
 /* dashboard */
 #db{display:none;max-width:1100px;margin:0 auto;padding:1.25rem}
 .tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
@@ -112,19 +102,12 @@ dialog input,dialog select,dialog textarea,.set input{width:100%;padding:.5rem .
 <section id="peraturan" style="display:none">
   <div class="hero kecil"><div style="max-width:1000px;margin:auto">
     <h1>Cari Peraturan</h1>
-    <p>Telusuri undang-undang dan peraturan lewat layanan terbuka Pasal.id. Kosongkan kata kunci untuk menelusuri daftar menurut jenis, tahun, dan status.</p>
-    <form id="fPer" class="fper">
-      <input id="pq" type="search" placeholder="Kata kunci, mis. kepabeanan" aria-label="Kata kunci">
-      <select id="pt" aria-label="Jenis peraturan"></select>
-      <input id="py" inputmode="numeric" maxlength="4" placeholder="Tahun" aria-label="Tahun">
-      <select id="ps" aria-label="Status"><option value="">Semua status</option><option>berlaku</option><option>dicabut</option><option>diubah</option></select>
-      <button class="btn">Cari</button>
-    </form>
+    <p>Ketik kata kunci, lalu pilih situs resmi tempat mencarinya. Pencarian dibuka di tab baru. Bila situs tujuan tidak menerima kata kunci otomatis, kata kunci disalin sehingga tinggal ditempel dengan Ctrl+V.</p>
+    <input id="pq" type="search" placeholder="Kata kunci, mis. kepabeanan" aria-label="Kata kunci peraturan">
   </div></div>
   <main>
     <p id="infoPer" aria-live="polite"></p>
-    <div class="hasil" id="hasilPer"></div>
-    <p style="text-align:center"><button class="btn" id="lebihPer" hidden>Muat lebih banyak</button></p>
+    <div class="grid" id="sumberPer"></div>
     <p class="catatan" id="discPer"></p>
   </main>
 </section>
@@ -142,13 +125,19 @@ dialog input,dialog select,dialog textarea,.set input{width:100%;padding:.5rem .
 <footer><div id="ftInst">KPPBC Tipe Madya Pabean A Jakarta</div><em id="ftMoto">Melayani dengan Cerdas dan Ikhlas</em></footer>
 
 <dialog id="dlg"></dialog>
-<dialog id="dlgPer" class="lebar"></dialog>
 
 <script>
 /* ====== KONFIGURASI (isi dua nilai ini) ====== */
 const CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycby2gII6CLdHbWNSIy4YrudE36wqH5aOU9ZnDzmvoaFF022d7f30yjxV2DbLEDYGu0Wlpw/exec",
-  PASAL_API: "https://pasal.id/api/v1", // API publik peraturan (tanpa kunci, CORS terbuka)
+  // Sumber untuk menu Cari Peraturan. Tambah/ubah/hapus baris sesuai kebutuhan.
+  // Bila alamat pencarian situs menerima kata kunci di URL, tulis {q} di tempatnya
+  // (mis. "https://situs.go.id/cari?kata={q}") agar kata kunci terisi otomatis.
+  SUMBER_PERATURAN: [
+    { nama: "Pasal.id", ket: "Teks peraturan terstruktur per pasal. Pembacaan tanpa akun dibatasi.", url: "https://pasal.id/cari" },
+    { nama: "Database Peraturan (peraturan.go.id)", ket: "Database peraturan perundang-undangan pusat dan daerah.", url: "https://peraturan.go.id/" },
+    { nama: "Database Peraturan BPK", ket: "Pencarian peraturan di peraturan.bpk.go.id.", url: "https://peraturan.bpk.go.id/Search" }
+  ],
   GOOGLE_CLIENT_ID: "891604873224-7b4i7v1co8i5m9f3qmvv2jo18cvk0pu3.apps.googleusercontent.com"
 };
 
@@ -352,106 +341,25 @@ $('#mApp').onclick = () => lihat('aplikasi');
 $('#mPer').onclick = () => lihat('peraturan');
 addEventListener('hashchange', () => { if (!S.me || $('#db').style.display === 'none') lihat(location.hash === '#peraturan' ? 'peraturan' : 'aplikasi'); });
 
-/* ====== CARI PERATURAN (API publik Pasal.id) ====== */
-const JENIS = [['UU','Undang-Undang'],['PP','Peraturan Pemerintah'],['PERPRES','Peraturan Presiden'],['PERPPU','Perpu'],['PERMEN','Peraturan Menteri'],['KEPPRES','Keputusan Presiden'],['INPRES','Instruksi Presiden'],['PERDA','Peraturan Daerah'],['PERDA_PROV','Perda Provinsi'],['PERDA_KAB','Perda Kabupaten/Kota'],['UUD','Undang-Undang Dasar'],['TAP_MPR','Ketetapan MPR'],['PERMA','Peraturan MA'],['PBI','Peraturan BI'],['PENPRES','Penetapan Presiden'],['KEPMEN','Keputusan Menteri'],['SE','Surat Edaran'],['PERBAN','Peraturan Badan/Lembaga'],['PERMENKUMHAM','Permen Hukum dan HAM'],['PERMENKUM','Permen Hukum'],['UUDRT','UU Darurat'],['UUDS','UUD Sementara']];
-const DISC = 'Sumber data: Pasal.id (layanan terbuka pihak ketiga). Isinya bukan nasihat hukum dan cakupannya mungkin belum lengkap; selalu rujuk sumber resmi untuk kepastian hukum.';
-const PER = { cache: new Map(), offset: 0 };
-$('#pt').innerHTML = '<option value="">Semua jenis</option>' + JENIS.map(([k, n]) => `<option value="${k}">${k} — ${n}</option>`).join('');
+/* ====== CARI PERATURAN (pintasan ke situs resmi) ====== */
+const DISC = 'Situs-situs ini milik pihak lain. Kelengkapan dan keberlakuan peraturan menjadi tanggung jawab masing-masing situs; selalu pastikan peraturan yang dirujuk masih berlaku dan sesuai sumber resminya.';
 $('#discPer').textContent = DISC;
-
-async function pasal(path, params) {
-  const u = new URL(CONFIG.PASAL_API + path);
-  Object.entries(params || {}).forEach(([k, v]) => { if (v !== '' && v != null) u.searchParams.set(k, v); });
-  if (PER.cache.has(u.href)) return PER.cache.get(u.href);
-  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 15000);
-  try {
-    const r = await fetch(u, { signal: ac.signal });
-    if (r.status === 429) throw new Error('Terlalu banyak permintaan ke layanan peraturan. Tunggu sekitar satu menit lalu coba lagi.');
-    if (r.status === 404) throw new Error('Peraturan tidak ditemukan.');
-    if (!r.ok) throw new Error('Layanan peraturan menolak permintaan (kode ' + r.status + '). Periksa kata kunci atau filter.');
-    const j = await r.json();
-    if (PER.cache.size > 60) PER.cache.clear();
-    PER.cache.set(u.href, j); return j;
-  } catch (e) {
-    if (e.name === 'AbortError') throw new Error('Layanan peraturan terlalu lama merespons. Coba lagi.');
-    if (e instanceof TypeError) throw new Error('Layanan peraturan tidak dapat dihubungi. Periksa koneksi internet.');
-    throw e;
-  } finally { clearTimeout(t); }
-}
-
-const namaPer = w => `${w.type || ''} ${w.number || ''}/${w.year || ''} — ${w.title || ''}`;
-const lencana = st => `<span class="lencana ${['berlaku', 'dicabut', 'diubah'].includes(st) ? st : ''}">${esc(st || 'status tidak diketahui')}</span>`;
-const kartuPer = (w, snippet, node) => `<article class="kartu"><h3>${esc(namaPer(w))}</h3>
-  <small>${lencana(w.status)}${node ? ' · ' + esc(node) : ''}</small>${snippet ? `<p>${esc(snippet)}</p>` : ''}
-  <button class="btn kecil" data-uri="${esc(w.frbr_uri)}" data-node="${esc(node ? node.replace(/^\S+\s/, '') : '')}">Baca peraturan</button></article>`;
-const kosongPer = '<div class="kosong">Tidak ada hasil. Coba kata kunci lain atau longgarkan filter.</div>';
-
-async function cariPer(tambah) {
-  const q = $('#pq').value.trim(), type = $('#pt').value, year = $('#py').value.trim(), status = $('#ps').value;
-  const out = $('#hasilPer'), info = $('#infoPer');
-  if (year && !/^\d{4}$/.test(year)) { info.textContent = 'Tahun harus 4 angka, misalnya 2023.'; return; }
-  info.textContent = 'Mencari...'; if (!tambah) { out.innerHTML = ''; $('#lebihPer').hidden = true; }
-  try {
-    if (q) {
-      const d = await pasal('/search', { q, type, limit: 30 }), hasil = d.results || [];
-      info.textContent = hasil.length ? `Menampilkan ${hasil.length} hasil teratas untuk "${q}"` + (year || status ? ' (filter tahun dan status hanya berlaku pada penelusuran daftar)' : '') : '';
-      out.innerHTML = hasil.length ? hasil.map(r => kartuPer(r.work || {}, r.snippet, r.metadata && r.metadata.node_number ? `${r.metadata.node_type || 'pasal'} ${r.metadata.node_number}` : '')).join('') : kosongPer;
-    } else {
-      const d = await pasal('/laws', { type, year, status, limit: 20, offset: PER.offset }), daftar = d.laws || [];
-      if (!tambah && !daftar.length) out.innerHTML = kosongPer;
-      out.insertAdjacentHTML('beforeend', daftar.map(w => kartuPer(w)).join(''));
-      PER.offset += daftar.length;
-      $('#lebihPer').hidden = !daftar.length || PER.offset >= (d.total || 0);
-      info.textContent = daftar.length || tambah ? `Menampilkan ${PER.offset} dari ${d.total ?? PER.offset} peraturan` : '';
-    }
-  } catch (x) {
-    if (tambah) info.textContent = x.message; else { info.textContent = ''; out.innerHTML = `<div class="kosong">${esc(x.message)}</div>`; }
+$('#sumberPer').innerHTML = (CONFIG.SUMBER_PERATURAN || []).filter(x => aman(x.url) !== '#').map((x, i) => `
+  <article class="kartu"><h3>${esc(x.nama)}</h3><p>${esc(x.ket)}</p>
+  <button class="btn" data-i="${i}">Cari di sini</button></article>`).join('') || '<div class="kosong">Belum ada sumber peraturan yang diatur.</div>';
+$('#sumberPer').addEventListener('click', e => {
+  const b = e.target.closest('[data-i]'); if (!b) return;
+  const x = CONFIG.SUMBER_PERATURAN[Number(b.dataset.i)]; if (!x) return;
+  const q = $('#pq').value.trim(), info = $('#infoPer');
+  const langsung = x.url.includes('{q}');
+  window.open(aman(x.url.replace('{q}', encodeURIComponent(q))), '_blank', 'noopener');
+  info.textContent = '';
+  if (q && !langsung) {
+    const gagal = () => { info.textContent = `Salin kata kunci "${q}" secara manual, lalu tempel di kolom pencarian situs tujuan.`; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(q).then(() => { info.textContent = `Kata kunci "${q}" disalin. Tempel dengan Ctrl+V di kolom pencarian situs tujuan.`; }, gagal);
+    else gagal();
   }
-}
-$('#fPer').addEventListener('submit', e => { e.preventDefault(); PER.offset = 0; cariPer(false); });
-$('#lebihPer').onclick = () => cariPer(true);
-$('#hasilPer').addEventListener('click', e => { const b = e.target.closest('[data-uri]'); if (b) bukaPer(b.dataset.uri, b.dataset.node); });
-
-async function bukaPer(uri, node) {
-  if (!/^\/akn\/[A-Za-z0-9_\/.-]+$/.test(uri)) return;
-  const dlg = $('#dlgPer');
-  dlg.innerHTML = '<p>Memuat peraturan...</p><button class="btn kecil alt" id="tutupPer">Tutup</button>';
-  if (!dlg.open) dlg.showModal();
-  try { detailPer(await pasal('/laws' + uri), node); }
-  catch (x) { dlg.innerHTML = `<p class="err">${esc(x.message)}</p><button class="btn kecil alt" id="tutupPer">Tutup</button>`; }
-}
-$('#dlgPer').addEventListener('click', e => {
-  if (e.target.closest('#tutupPer')) return $('#dlgPer').close();
-  const r = e.target.closest('[data-rel]'); if (r) bukaPer(r.dataset.rel);
 });
-
-function detailPer(d, node) {
-  const w = d.work || {}, arts = d.articles || [], rel = d.relationships || [];
-  const target = node ? arts.findIndex(a => a.type === 'pasal' && String(a.number) === String(node)) : -1;
-  let batas = target >= 60 ? target + 30 : 60, q = '';
-  const aman = u => /^https:\/\//i.test(u || '');
-  const relHtml = rel.slice(0, 15).map(r => { const x = r.related_work || {};
-    return `<li>${esc(r.type)}: ${x.frbr_uri ? `<button class="link" data-rel="${esc(x.frbr_uri)}">${esc(namaPer(x))}</button>` : esc(namaPer(x))} ${x.status ? lencana(x.status) : ''}</li>`; }).join('');
-  const dlg = $('#dlgPer');
-  dlg.innerHTML = `<div class="aksi" style="justify-content:space-between;align-items:start"><h3>${esc(namaPer(w))}</h3><button class="btn kecil alt" id="tutupPer">Tutup</button></div>
-    <p class="meta">${esc(w.type_name || w.type || '')} · ${lencana(w.status)}${aman(w.source_url) ? ` · <a href="${esc(w.source_url)}" target="_blank" rel="noopener">Sumber</a>` : ''}</p>
-    ${w.content_verified === false ? '<div class="catatan">Isi peraturan ini belum ditandai terverifikasi oleh penyedia data. Bandingkan dengan salinan resmi sebelum dijadikan dasar.</div>' : ''}
-    ${relHtml ? `<details><summary>Hubungan dengan peraturan lain (${rel.length})</summary><ul>${relHtml}</ul></details>` : ''}
-    <label for="saringPer">Cari di dalam peraturan ini</label><input id="saringPer" placeholder="Kata kunci atau nomor pasal">
-    <div id="artPer"></div><div id="sisaPer"></div><p class="catatan">${esc(DISC)}</p>`;
-  const gambar = () => {
-    const daftar = q ? arts.filter(a => `${a.number} ${a.heading || ''} ${a.content || ''}`.toLowerCase().includes(q)) : arts;
-    const potong = daftar.slice(0, batas);
-    $('#artPer').innerHTML = potong.map(a => { const sorot = target >= 0 && a === arts[target];
-      return `<article class="art${sorot ? ' sorot' : ''}"${sorot ? ' id="sorotPer"' : ''}><h4>${esc((a.type || '').toUpperCase())} ${esc(a.number || '')}${a.heading ? ' — ' + esc(a.heading) : ''}</h4>${a.content ? `<p>${esc(a.content)}</p>` : ''}</article>`; }).join('') || '<p>Tidak ada pasal yang cocok.</p>';
-    const sisa = daftar.length - potong.length;
-    $('#sisaPer').innerHTML = sisa > 0 ? `<button class="btn kecil" id="lagiPer">Tampilkan lebih banyak (${sisa} lagi)</button>` : '';
-    if ($('#lagiPer')) $('#lagiPer').onclick = () => { batas += 60; gambar(); };
-  };
-  $('#saringPer').oninput = e => { q = e.target.value.trim().toLowerCase(); batas = 60; gambar(); };
-  gambar();
-  const s = document.getElementById('sorotPer'); if (s) s.scrollIntoView({ block: 'center' });
-}
 
 if (location.hash === '#peraturan') lihat('peraturan');
 
