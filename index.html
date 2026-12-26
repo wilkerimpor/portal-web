@@ -52,6 +52,13 @@ header.nav .btn.alt:hover{background:rgba(248,240,218,.15)}
 #cari,#pq,#tq{color:var(--tinta)}
 #cari::placeholder,#pq::placeholder,#tq::placeholder{color:#7A6A4A;opacity:1}
 #peraturan main,#tarif main{margin-top:1.5rem}
+.statbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;margin:1rem 0}
+.stat{background:var(--kertas);border:1px solid var(--garis);border-left:6px solid var(--emas);border-radius:6px;padding:.7rem 1rem}
+.stat b{display:block;font:700 1.9rem Georgia,serif}.stat span{font-size:.85rem;color:var(--emas-tua)}
+.bar{display:flex;align-items:flex-end;gap:3px;height:150px;background:var(--kertas);border:1px solid var(--garis);padding:.5rem}
+.bar i{flex:1;background:var(--emas);min-height:2px;border-radius:2px 2px 0 0}
+.bar i:hover{background:var(--emas-tua)}
+.sumbu{display:flex;justify-content:space-between;font-size:.8rem;color:var(--emas-tua)}
 .kode{font-family:ui-monospace,Consolas,monospace;font-size:1.15rem;font-weight:700}
 .tarif{font-family:Georgia,serif;font-size:1.5rem;color:var(--emas-tua)}
 .peringatan{background:#FFF1C9;border:1px solid var(--emas);border-left:6px solid var(--merah);border-radius:6px;padding:.5rem .8rem;font-size:.92rem}
@@ -255,7 +262,7 @@ $('#btnKeluar').onclick = () => { S.token = null; S.me = null; $('#db').style.di
 function bukaDashboard() {
   $('#publik').style.display = 'none'; $('#peraturan').style.display = 'none'; $('#tarif').style.display = 'none'; $('#db').style.display = 'block';
   $('#siapa').textContent = `${S.me.nama || S.me.email} (${S.me.role})`;
-  const t = [['aplikasi', 'Aplikasi'], ['log', 'Log aktivitas'], ['tarif', 'Tarif tersimpan']];
+  const t = [['aplikasi', 'Aplikasi'], ['statistik', 'Statistik'], ['log', 'Log aktivitas'], ['tarif', 'Tarif tersimpan']];
   if (S.me.role === 'superadmin') t.push(['pengaturan', 'Pengaturan'], ['pengguna', 'Pengguna']);
   $('#tabs').innerHTML = t.map(([k, n]) => `<button class="btn kecil ${S.tab === k ? '' : 'alt'}" data-t="${k}">${n}</button>`).join('');
   tab(S.tab);
@@ -267,6 +274,7 @@ async function tab(k) {
   try {
     if (k === 'aplikasi') { S.admin = await api('daftarAplikasi'); tabApp(); }
     else if (k === 'log') { const l = await api('daftarLog'); body.innerHTML = tabelHtml(['Waktu', 'Pengguna', 'Aksi', 'Target'], l.map(r => [new Date(r.waktu).toLocaleString('id-ID'), r.pengguna, r.aksi, r.target])); }
+    else if (k === 'statistik') tabStat(await api('statistik'));
     else if (k === 'tarif') { const l = await api('daftarTarif'); body.innerHTML = tabelHtml(['Kode HS', 'Uraian', 'BM MFN (%)', 'Teks asli', 'Disimpan', 'Oleh'], l.map(r => [r.kode_hs, r.uraian, r.bea_masuk_mfn, r.bea_masuk_raw, r.disimpan_pada ? new Date(r.disimpan_pada).toLocaleDateString('id-ID') : '', r.disimpan_oleh])); }
     else if (k === 'pengaturan') tabSet(S.set);
     else if (k === 'pengguna') tabUser(await api('daftarPengguna'));
@@ -277,6 +285,20 @@ function galat(e) {
   else $('#dbBody').innerHTML = `<p class="err">${esc(e.message)}</p>`;
 }
 const tabelHtml = (h, rows) => `<div class="scroll"><table class="tabel"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${h.length}">Belum ada data.</td></tr>`}</table></div>`;
+
+function tabStat(d) {
+  const r = d.ringkasan, h = d.harian, maks = Math.max(1, ...h.map(x => x.kunjungan));
+  const kotak = (j, x) => `<div class="stat"><small>${j}</small><b>${esc(x.kunjungan)}</b><span>kunjungan · ${esc(x.unik)} pengunjung · ${esc(x.klik)} klik aplikasi</span></div>`;
+  $('#dbBody').innerHTML = `<div class="statbox">${kotak('Hari ini', r.hariIni)}${kotak('7 hari terakhir', r.hari7)}${kotak('30 hari terakhir', r.hari30)}</div>
+    <h3>Kunjungan harian (30 hari)</h3>
+    <div class="bar" role="img" aria-label="Grafik kunjungan harian 30 hari terakhir">${h.map(x => `<i style="height:${Math.round(x.kunjungan / maks * 100)}%" title="${esc(x.tanggal)}: ${esc(x.kunjungan)} kunjungan, ${esc(x.unik)} pengunjung"></i>`).join('')}</div>
+    <div class="sumbu"><span>${esc(h[0].tanggal)}</span><span>${esc(h[h.length - 1].tanggal)}</span></div>
+    <h3 style="margin-top:1.5rem">Klik per aplikasi</h3>
+    ${tabelHtml(['Aplikasi', 'Klik 30 hari', 'Klik total'], d.aplikasi.map(a => [a.nama, a.klik30, a.total]))}
+    <h3 style="margin-top:1.5rem">Kunjungan per menu (30 hari)</h3>
+    ${tabelHtml(['Menu', 'Kunjungan'], [['Aplikasi', d.menu.aplikasi], ['Cari Peraturan', d.menu.peraturan], ['Tarif BM', d.menu.tarif]])}
+    <p class="catatan">Pengunjung dihitung sekali per hari per browser, jadi satu orang yang datang di hari berbeda terhitung lagi, dan satu orang dengan dua perangkat terhitung dua. Angkanya perkiraan. Pencatatan dimulai sejak fitur ini dipasang, dan kunjungan admin yang sedang login tidak dihitung.</p>`;
+}
 
 function tabApp() {
   $('#dbBody').innerHTML = `<button class="btn" id="tambah">Tambah aplikasi</button>
@@ -357,6 +379,22 @@ function lihat(v) {
   $('#db').style.display = 'none';
   history.replaceState(null, '', TAMPILAN[v][2] || location.pathname + location.search);
   window.scrollTo(0, 0);
+  catat(v);
+}
+
+/* ====== STATISTIK KUNJUNGAN (anonim: tanpa IP, nama, atau email) ====== */
+// Dicatat sekali per menu per sesi browser. "Unik" = kunjungan pertama hari itu dari browser tersebut.
+function catat(menu) {
+  try {
+    if (S.me || navigator.webdriver || /bot|crawl|spider|headless|preview/i.test(navigator.userAgent)) return;
+    if (sessionStorage.getItem('hit_' + menu)) return;
+    sessionStorage.setItem('hit_' + menu, '1');
+    const hari = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
+    let unik = false;
+    if (localStorage.getItem('wilker_hari') !== hari) { localStorage.setItem('wilker_hari', hari); unik = true; }
+    fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'hit', menu, unik }), keepalive: true }).catch(() => {});
+  } catch (e) { /* penyimpanan browser diblokir: abaikan */ }
 }
 $('#mApp').onclick = () => lihat('aplikasi');
 $('#mPer').onclick = () => lihat('peraturan');
@@ -424,7 +462,7 @@ $('#hasilTar').addEventListener('click', async e => {
   }
 });
 
-if (dariHash() !== 'aplikasi') lihat(dariHash());
+if (dariHash() !== 'aplikasi') lihat(dariHash()); else catat('aplikasi');
 
 muat();
 </script>
