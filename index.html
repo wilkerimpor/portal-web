@@ -28,7 +28,7 @@ header.nav b{font-family:Georgia,serif;flex:1;font-size:1.05rem}
 .hero h1{font-size:clamp(2rem,5vw,3.2rem);color:#fff}
 .hero p{max-width:46ch;opacity:.85;margin:.9rem 0 1.5rem}
 .hero img{width:100%;max-width:200px;justify-self:end}
-#cari,#pq{width:100%;max-width:440px;padding:.75rem 1.1rem;border-radius:999px;border:2px solid var(--emas);background:var(--kertas)}
+#cari,#pq,#tq{width:100%;max-width:440px;padding:.75rem 1.1rem;border-radius:999px;border:2px solid var(--emas);background:var(--kertas)}
 main{max-width:1000px;margin:-2rem auto 0;padding:0 1.25rem 3rem}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem}
 .chip{border:2px solid var(--emas-tua);background:var(--kertas);border-radius:999px;padding:.25rem .9rem;cursor:pointer}
@@ -49,10 +49,13 @@ header.nav .btn{white-space:nowrap}
 header.nav .btn.alt{color:var(--krem);border-color:var(--krem)}
 header.nav .btn.alt:hover{background:rgba(248,240,218,.15)}
 .hero.kecil{padding:1.75rem 1.25rem 3rem}
-#cari,#pq{color:var(--tinta)}
-#cari::placeholder,#pq::placeholder{color:#7A6A4A;opacity:1}
-#peraturan main{margin-top:1.5rem}
-@media(max-width:640px){header.nav b{display:none}}
+#cari,#pq,#tq{color:var(--tinta)}
+#cari::placeholder,#pq::placeholder,#tq::placeholder{color:#7A6A4A;opacity:1}
+#peraturan main,#tarif main{margin-top:1.5rem}
+.kode{font-family:ui-monospace,Consolas,monospace;font-size:1.15rem;font-weight:700}
+.tarif{font-family:Georgia,serif;font-size:1.5rem;color:var(--emas-tua)}
+.peringatan{background:#FFF1C9;border:1px solid var(--emas);border-left:6px solid var(--merah);border-radius:6px;padding:.5rem .8rem;font-size:.92rem}
+@media(max-width:640px){header.nav b{display:none}header.nav{flex-wrap:wrap}}
 /* dashboard */
 #db{display:none;max-width:1100px;margin:0 auto;padding:1.25rem}
 .tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
@@ -78,7 +81,7 @@ dialog input,dialog select,dialog textarea,.set input{width:100%;padding:.5rem .
 <header class="nav">
   <img id="logoNav" src="assets/logo.webp" alt="Logo KPPBC Tipe Madya Pabean A Jakarta">
   <b id="ttlNav">Portal Aplikasi Wilker Impor-Ekspor</b>
-  <nav class="menu" aria-label="Menu utama"><button class="btn kecil" id="mApp">Aplikasi</button><button class="btn kecil alt" id="mPer">Cari Peraturan</button></nav>
+  <nav class="menu" aria-label="Menu utama"><button class="btn kecil" id="mApp">Aplikasi</button><button class="btn kecil alt" id="mPer">Cari Peraturan</button><button class="btn kecil alt" id="mTar">Tarif BM</button></nav>
   <button class="btn kecil" id="btnAdmin">Login Admin</button>
 </header>
 
@@ -109,6 +112,22 @@ dialog input,dialog select,dialog textarea,.set input{width:100%;padding:.5rem .
     <p id="infoPer" aria-live="polite"></p>
     <div class="grid" id="sumberPer"></div>
     <p class="catatan" id="discPer"></p>
+  </main>
+</section>
+
+<section id="tarif" style="display:none">
+  <div class="hero kecil"><div style="max-width:1000px;margin:auto">
+    <h1>Tarif BM MFN</h1>
+    <p>Cari kode HS (mis. 0901.11 atau 8517.13.00) atau kata dalam uraian barang untuk melihat tarif Bea Masuk MFN.</p>
+    <form id="fTar" style="display:flex;gap:.6rem;flex-wrap:wrap;max-width:640px">
+      <input id="tq" type="search" placeholder="Kode HS atau uraian barang" aria-label="Kode HS atau uraian barang" style="flex:1;min-width:220px">
+      <button class="btn">Cari tarif</button>
+    </form>
+  </div></div>
+  <main>
+    <div class="catatan">Data bersumber dari BTKI 2022 melalui API Indonesia. Perubahan tarif lewat PMK setelahnya belum tentu tercermin, dan uraian barang hasil OCR dapat memuat salah baca. Verifikasi dengan peraturan terbaru sebelum digunakan sebagai dasar penetapan.</div>
+    <p id="infoTar" aria-live="polite"></p>
+    <div class="grid" id="hasilTar"></div>
   </main>
 </section>
 
@@ -234,9 +253,9 @@ $('#btnKeluar').onclick = () => { S.token = null; S.me = null; $('#db').style.di
 
 /* ====== DASHBOARD ====== */
 function bukaDashboard() {
-  $('#publik').style.display = 'none'; $('#peraturan').style.display = 'none'; $('#db').style.display = 'block';
+  $('#publik').style.display = 'none'; $('#peraturan').style.display = 'none'; $('#tarif').style.display = 'none'; $('#db').style.display = 'block';
   $('#siapa').textContent = `${S.me.nama || S.me.email} (${S.me.role})`;
-  const t = [['aplikasi', 'Aplikasi'], ['log', 'Log aktivitas']];
+  const t = [['aplikasi', 'Aplikasi'], ['log', 'Log aktivitas'], ['tarif', 'Tarif tersimpan']];
   if (S.me.role === 'superadmin') t.push(['pengaturan', 'Pengaturan'], ['pengguna', 'Pengguna']);
   $('#tabs').innerHTML = t.map(([k, n]) => `<button class="btn kecil ${S.tab === k ? '' : 'alt'}" data-t="${k}">${n}</button>`).join('');
   tab(S.tab);
@@ -248,6 +267,7 @@ async function tab(k) {
   try {
     if (k === 'aplikasi') { S.admin = await api('daftarAplikasi'); tabApp(); }
     else if (k === 'log') { const l = await api('daftarLog'); body.innerHTML = tabelHtml(['Waktu', 'Pengguna', 'Aksi', 'Target'], l.map(r => [new Date(r.waktu).toLocaleString('id-ID'), r.pengguna, r.aksi, r.target])); }
+    else if (k === 'tarif') { const l = await api('daftarTarif'); body.innerHTML = tabelHtml(['Kode HS', 'Uraian', 'BM MFN (%)', 'Teks asli', 'Disimpan', 'Oleh'], l.map(r => [r.kode_hs, r.uraian, r.bea_masuk_mfn, r.bea_masuk_raw, r.disimpan_pada ? new Date(r.disimpan_pada).toLocaleDateString('id-ID') : '', r.disimpan_oleh])); }
     else if (k === 'pengaturan') tabSet(S.set);
     else if (k === 'pengguna') tabUser(await api('daftarPengguna'));
   } catch (e) { galat(e); }
@@ -328,18 +348,21 @@ function tabUser(u) {
 }
 
 /* ====== NAVIGASI TAMPILAN ====== */
+const TAMPILAN = { aplikasi: ['#publik', '#mApp', ''], peraturan: ['#peraturan', '#mPer', '#peraturan'], tarif: ['#tarif', '#mTar', '#tarif'] };
 function lihat(v) {
-  $('#publik').style.display = v === 'aplikasi' ? '' : 'none';
-  $('#peraturan').style.display = v === 'peraturan' ? 'block' : 'none';
+  Object.entries(TAMPILAN).forEach(([k, [sel, tombol]]) => {
+    $(sel).style.display = k === v ? (k === 'aplikasi' ? '' : 'block') : 'none';
+    $(tombol).classList.toggle('alt', k !== v);
+  });
   $('#db').style.display = 'none';
-  $('#mApp').classList.toggle('alt', v !== 'aplikasi');
-  $('#mPer').classList.toggle('alt', v !== 'peraturan');
-  history.replaceState(null, '', v === 'peraturan' ? '#peraturan' : location.pathname + location.search);
+  history.replaceState(null, '', TAMPILAN[v][2] || location.pathname + location.search);
   window.scrollTo(0, 0);
 }
 $('#mApp').onclick = () => lihat('aplikasi');
 $('#mPer').onclick = () => lihat('peraturan');
-addEventListener('hashchange', () => { if (!S.me || $('#db').style.display === 'none') lihat(location.hash === '#peraturan' ? 'peraturan' : 'aplikasi'); });
+$('#mTar').onclick = () => lihat('tarif');
+const dariHash = () => ({ '#peraturan': 'peraturan', '#tarif': 'tarif' }[location.hash] || 'aplikasi');
+addEventListener('hashchange', () => { if (!S.me || $('#db').style.display === 'none') lihat(dariHash()); });
 
 /* ====== CARI PERATURAN (pintasan ke situs resmi) ====== */
 const DISC = 'Situs-situs ini milik pihak lain. Kelengkapan dan keberlakuan peraturan menjadi tanggung jawab masing-masing situs; selalu pastikan peraturan yang dirujuk masih berlaku dan sesuai sumber resminya.';
@@ -361,7 +384,47 @@ $('#sumberPer').addEventListener('click', e => {
   }
 });
 
-if (location.hash === '#peraturan') lihat('peraturan');
+/* ====== TARIF BM MFN (lewat Apps Script; kunci API tidak ada di frontend) ====== */
+const POLA_DUPLIKAT = /sudah ada di database/i;
+function kartuTarif(h, i) {
+  const angka = h.bea_masuk_mfn !== '' && h.bea_masuk_mfn != null && !isNaN(Number(h.bea_masuk_mfn));
+  const mfn = angka ? esc(h.bea_masuk_mfn) + '%' : esc(h.bea_masuk_raw || 'tidak tersedia');
+  let aksi;
+  if (h.tersimpan) aksi = '<div class="peringatan">⚠ Kode HS ini sudah ada di database.</div>';
+  else if (!/^\d{4}\.\d{2}\.\d{2}$/.test(h.kode_hs)) aksi = '<small>Hanya kode 8 digit yang dapat disimpan.</small>';
+  else if (S.me) aksi = `<button class="btn kecil" data-simpan="${i}">Simpan ke database</button>`;
+  else aksi = '<small>Login admin untuk menyimpan ke database.</small>';
+  const asli = angka && h.bea_masuk_raw && String(h.bea_masuk_raw) !== String(h.bea_masuk_mfn) ? `<small>Teks asli: ${esc(h.bea_masuk_raw)}</small>` : '';
+  return `<article class="kartu"><span class="kode">${esc(h.kode_hs)}</span><p>${esc(h.uraian)}</p>
+    <div class="tarif">BM MFN ${mfn}</div>${asli}<div>${aksi}</div></article>`;
+}
+async function cariTarif() {
+  const q = $('#tq').value.trim(), info = $('#infoTar'), out = $('#hasilTar');
+  if (q.length < 2) { info.textContent = 'Masukkan minimal 2 karakter.'; return; }
+  info.textContent = 'Mencari...'; out.innerHTML = '';
+  try {
+    const r = await fetch(CONFIG.API_URL + '?action=tarif&q=' + encodeURIComponent(q)), j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Pencarian gagal.');
+    S.tarif = j.data.hasil || [];
+    info.textContent = S.tarif.length ? `Menampilkan ${S.tarif.length} hasil` : '';
+    out.innerHTML = S.tarif.length ? S.tarif.map(kartuTarif).join('') : '<div class="kosong">Tidak ada hasil. Coba kode HS atau kata lain.</div>';
+  } catch (x) { info.textContent = ''; out.innerHTML = `<div class="kosong">${esc(x.message)}</div>`; }
+}
+$('#fTar').addEventListener('submit', e => { e.preventDefault(); cariTarif(); });
+$('#hasilTar').addEventListener('click', async e => {
+  const b = e.target.closest('[data-simpan]'); if (!b) return;
+  const h = S.tarif[Number(b.dataset.simpan)], kotak = b.parentElement; b.disabled = true;
+  try {
+    await api('simpanTarif', h); h.tersimpan = true;
+    kotak.innerHTML = '<small>✔ Tersimpan ke database.</small>';
+  } catch (x) {
+    if (/login|Sesi|Token/i.test(x.message)) { S.token = null; S.me = null; kotak.innerHTML = '<small>Sesi login berakhir.</small>'; dialogLogin('Sesi berakhir. Silakan login lagi.'); return; }
+    if (POLA_DUPLIKAT.test(x.message)) { h.tersimpan = true; kotak.innerHTML = `<div class="peringatan">⚠ ${esc(x.message)}</div>`; return; }
+    b.disabled = false; kotak.insertAdjacentHTML('beforeend', `<p class="err">${esc(x.message)}</p>`);
+  }
+});
+
+if (dariHash() !== 'aplikasi') lihat(dariHash());
 
 muat();
 </script>
